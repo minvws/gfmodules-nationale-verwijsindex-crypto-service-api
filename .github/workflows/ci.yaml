@@ -110,10 +110,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: install liboprf
+        env:
+          # Commit of tag v0.9.4; keep in sync with LIBOPRF_COMMIT in docker/Dockerfile
+          LIBOPRF_COMMIT: ba45204806daeb5b1b249d7b35ca0035cba3d641
         run: |
           sudo apt install -y build-essential libsodium-dev
-          git clone --depth 1 --branch v0.9.4 https://github.com/stef/liboprf.git
-          cd liboprf/src
+          git init -q liboprf
+          cd liboprf
+          git fetch --depth 1 https://github.com/stef/liboprf.git "$LIBOPRF_COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$LIBOPRF_COMMIT"
+          cd src
           make
           sudo make install
           sudo ldconfig
